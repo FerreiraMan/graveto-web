@@ -117,7 +117,7 @@ function CategoryPickerNode({
 //
 // isSelectable lets a caller render every category (so the tree is always
 // fully browsable/visible) while disabling selection of ones that aren't
-// valid for its use case — e.g. CreateCategoryPage disables categories
+// valid for its use case - e.g. CreateCategoryModal disables categories
 // already at max depth, since the backend rejects them as parents.
 //
 // noSelectionLabel is optional: a filter picker needs an explicit "clear

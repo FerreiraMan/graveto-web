@@ -96,5 +96,6 @@ No component library or reusable styled components exist yet — the current imp
 ### Don't:
 - **Don't** introduce a second general-purpose accent color — the restraint is the point.
 - **Don't** use green/red for anything other than income/expense or gain/loss.
+- **Don't** color-code a category's type (Income/Expense). Type is a property of a category, not money; show it through structure (the Expense | Income tabs on the Categories page), never a red/green pill.
 - **Don't** add card-and-illustration-style empty states or decorative imagery — this product has no use for them given its Operate character.
 - **Don't** add box-shadows or heavy elevation effects.
