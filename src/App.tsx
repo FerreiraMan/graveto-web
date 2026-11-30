@@ -9,7 +9,6 @@ import { LogoutControl } from './LogoutControl'
 import { MoneyTrackerLayout } from './features/moneytracker/MoneyTrackerLayout'
 import { AccountListPage } from './features/moneytracker/accounts/AccountListPage'
 import { CategoryListPage } from './features/moneytracker/categories/CategoryListPage'
-import { CreateCategoryPage } from './features/moneytracker/categories/CreateCategoryPage'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 import { GuestRoute } from './routes/GuestRoute'
 import { NotificationProvider } from './shared/components/NotificationContext'
@@ -107,7 +106,6 @@ function App() {
                 <Route path="/moneytracker" element={<MoneyTrackerLayout />}>
                   <Route index element={<AccountListPage />} />
                   <Route path="categories" element={<CategoryListPage />} />
-                  <Route path="categories/new" element={<CreateCategoryPage />} />
                 </Route>
               </Route>
             </Routes>

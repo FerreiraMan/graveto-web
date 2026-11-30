@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { EDITABLE_RECURRING_STATUSES, RECURRING_STATUS_LABELS, isTerminalStatus, type RecurringOperationStatus } from '../recurring/types'
 import { TRANSACTION_TYPE_LABELS } from '../categories/types'
 import { fetchAllAccounts } from '../accounts/api'
@@ -59,6 +59,8 @@ function RecurringTransactionsSection({
   const [editing, setEditing] = useState<RecurringTransaction | null>(null)
   const [openMenuSid, setOpenMenuSid] = useState<string | null>(null)
   const [refetchToken, setRefetchToken] = useState(0)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const filterToggleRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     onFormOpenChange(isCreating || editing !== null)
@@ -92,13 +94,35 @@ function RecurringTransactionsSection({
     setRefetchToken((token) => token + 1)
   }
 
+  function clearFilters() {
+    setStatus('')
+    filterToggleRef.current?.focus()
+  }
+
+  const activeFilterCount = status ? 1 : 0
+
   return (
     <section className={styles.recurringSection}>
-      <div className={styles.recurringSectionHeader}>
+      <div className={styles.transactionsToolbar}>
         <h3 className={styles.srOnly}>Recurring transactions</h3>
         <button type="button" className={styles.primaryButton} onClick={() => setIsCreating(true)}>
           Create
         </button>
+        <button
+          type="button"
+          ref={filterToggleRef}
+          className={styles.filterToggle}
+          onClick={() => setFiltersOpen((open) => !open)}
+          aria-expanded={filtersOpen}
+          aria-controls="recurring-transaction-filter-panel"
+        >
+          Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+        </button>
+        {activeFilterCount > 0 && (
+          <button type="button" className={styles.linkButton} onClick={clearFilters}>
+            Clear filters
+          </button>
+        )}
       </div>
 
       {isCreating && (
@@ -109,23 +133,25 @@ function RecurringTransactionsSection({
         <UpdateRecurringTransactionModal recurringTransaction={editing} onUpdated={handleMutated} onClose={() => setEditing(null)} />
       )}
 
-      <div className={styles.recurringFilterRow}>
-        <div className={`${styles.field} ${styles.recurringStatusField}`}>
-          <label htmlFor="recurring-transaction-status-filter">Status</label>
-          <select
-            id="recurring-transaction-status-filter"
-            value={status}
-            onChange={(e) => setStatus(e.target.value as RecurringOperationStatus | '')}
-          >
-            <option value="">All statuses</option>
-            {ALL_RECURRING_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {RECURRING_STATUS_LABELS[s]}
-              </option>
-            ))}
-          </select>
+      {filtersOpen && (
+        <div id="recurring-transaction-filter-panel" className={styles.filterPanel}>
+          <div className={styles.field}>
+            <label htmlFor="recurring-transaction-status-filter">Status</label>
+            <select
+              id="recurring-transaction-status-filter"
+              value={status}
+              onChange={(e) => setStatus(e.target.value as RecurringOperationStatus | '')}
+            >
+              <option value="">All statuses</option>
+              {ALL_RECURRING_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {RECURRING_STATUS_LABELS[s]}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
-      </div>
+      )}
 
       {items === null && <p className={styles.mutedText}>Loading…</p>}
 
@@ -219,6 +245,8 @@ function RecurringTransfersSection({
   const [editing, setEditing] = useState<RecurringTransfer | null>(null)
   const [openMenuSid, setOpenMenuSid] = useState<string | null>(null)
   const [refetchToken, setRefetchToken] = useState(0)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const filterToggleRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     onFormOpenChange(isCreating || editing !== null)
@@ -264,13 +292,36 @@ function RecurringTransfersSection({
     setRefetchToken((token) => token + 1)
   }
 
+  function clearFilters() {
+    setStatus('')
+    setDestinationAccountSid('')
+    filterToggleRef.current?.focus()
+  }
+
+  const activeFilterCount = [status, destinationAccountSid].filter(Boolean).length
+
   return (
     <section className={styles.recurringSection}>
-      <div className={styles.recurringSectionHeader}>
+      <div className={styles.transactionsToolbar}>
         <h3 className={styles.srOnly}>Recurring transfers</h3>
         <button type="button" className={styles.primaryButton} onClick={() => setIsCreating(true)}>
           Create
         </button>
+        <button
+          type="button"
+          ref={filterToggleRef}
+          className={styles.filterToggle}
+          onClick={() => setFiltersOpen((open) => !open)}
+          aria-expanded={filtersOpen}
+          aria-controls="recurring-transfer-filter-panel"
+        >
+          Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+        </button>
+        {activeFilterCount > 0 && (
+          <button type="button" className={styles.linkButton} onClick={clearFilters}>
+            Clear filters
+          </button>
+        )}
       </div>
 
       {isCreating && (
@@ -281,41 +332,43 @@ function RecurringTransfersSection({
         <UpdateRecurringTransferModal recurringTransfer={editing} onUpdated={handleMutated} onClose={() => setEditing(null)} />
       )}
 
-      <div className={styles.recurringFilterRow}>
-        <div className={`${styles.field} ${styles.recurringStatusField}`}>
-          <label htmlFor="recurring-transfer-status-filter">Status</label>
-          <select
-            id="recurring-transfer-status-filter"
-            value={status}
-            onChange={(e) => setStatus(e.target.value as RecurringOperationStatus | '')}
-          >
-            <option value="">All statuses</option>
-            {ALL_RECURRING_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {RECURRING_STATUS_LABELS[s]}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="recurring-transfer-destination-filter">Destination account</label>
-          <select
-            id="recurring-transfer-destination-filter"
-            value={destinationAccountSid}
-            onChange={(e) => setDestinationAccountSid(e.target.value)}
-          >
-            <option value="">All destination accounts</option>
-            {accounts
-              .filter((account) => account.sid !== accountSid)
-              .map((account) => (
-                <option key={account.sid} value={account.sid}>
-                  {account.institution}
+      {filtersOpen && (
+        <div id="recurring-transfer-filter-panel" className={styles.filterPanel}>
+          <div className={styles.field}>
+            <label htmlFor="recurring-transfer-status-filter">Status</label>
+            <select
+              id="recurring-transfer-status-filter"
+              value={status}
+              onChange={(e) => setStatus(e.target.value as RecurringOperationStatus | '')}
+            >
+              <option value="">All statuses</option>
+              {ALL_RECURRING_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {RECURRING_STATUS_LABELS[s]}
                 </option>
               ))}
-          </select>
+            </select>
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="recurring-transfer-destination-filter">Destination account</label>
+            <select
+              id="recurring-transfer-destination-filter"
+              value={destinationAccountSid}
+              onChange={(e) => setDestinationAccountSid(e.target.value)}
+            >
+              <option value="">All destination accounts</option>
+              {accounts
+                .filter((account) => account.sid !== accountSid)
+                .map((account) => (
+                  <option key={account.sid} value={account.sid}>
+                    {account.institution}
+                  </option>
+                ))}
+            </select>
+          </div>
         </div>
-      </div>
+      )}
 
       {items === null && <p className={styles.mutedText}>Loading…</p>}
 
